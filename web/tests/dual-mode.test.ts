@@ -2,11 +2,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {educationalTrajectory,evaluate,EDUCATIONAL_NOTICE} from '../src/model.ts';
-import {readLocalScientificFiles} from '../src/local-data.ts';
+import {readLocalScientificFiles,hasFrozenPassingChecks} from '../src/local-data.ts';
 const results:{name:string;status:string}[]=[];
 async function test(name:string,fn:()=>unknown|Promise<unknown>){await fn();results.push({name,status:'PASS'});}
 await test('educational polynomial and derivatives',()=>{const data=educationalTrajectory();for(let t=-5400;t<=5400;t+=37){const s=evaluate(data,t);assert(Math.abs(s.r[0]-12*t)<1e-9);assert(Math.abs(s.r[1]-(24000+.0001*t*t))<1e-9);assert(Math.abs(s.r[2]-6000)<1e-9);assert(Math.abs(s.v[0]-12)<1e-12);assert(Math.abs(s.v[1]-.0002*t)<1e-12);}assert.equal(data.event_seconds,0);});
 await test('educational identity never claims observations',()=>{const data=educationalTrajectory();assert(!('provenance' in data));assert(!('orbit_id' in data));assert(!('results' in data));assert(EDUCATIONAL_NOTICE.includes('NOT VERIFIED APOPHIS EPHEMERIDES'));});
+await test('frozen acceptance keys require exactly the original eleven true booleans',()=>{
+ const keys=['g0_cad_distance','g0_cad_time','refined_cad_distance','refined_cad_time','cad_speed','holdout_position','holdout_velocity','convergence_distance','convergence_time','independent_minimizer','stationarity'];
+ const flags=Object.fromEntries(keys.map(k=>[k,true]));
+ assert.equal(hasFrozenPassingChecks(flags),true); // checks-only synthetic object, no data
+ const {holdout_velocity:_,...missing}=flags;
+ for(const bad of [null,[],{},missing,{...missing,replacement:true},{...flags,extra:true},{...flags,extra:false},{...flags,holdout_velocity:false},{...flags,holdout_velocity:'true'},Object.create(flags)])assert.equal(hasFrozenPassingChecks(bad),false);
+});
 let network=0;globalThis.fetch=async()=>{network++;throw Error('Network prohibited in import tests')};
 await test('missing input rejected',()=>assert.rejects(()=>readLocalScientificFiles([]),/exactly/));
 await test('unexpected filenames rejected',()=>assert.rejects(()=>readLocalScientificFiles([new File(['{}'],'a.json'),new File(['{}'],'b.json')]),/filenames/));

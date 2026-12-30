@@ -2,6 +2,10 @@ import {validateBundle,type Bundle,evaluate} from './science.ts';
 export const HISTORICAL_PAYLOAD_SHA256='52867c459fe206ac73ca1d0a69da39855fe78064e92b417a608372e9ee5cbaa6';
 export type ImportResult={data:Bundle;hash:string;verification:'historical-byte-match'|'compatible-unverified'};
 const object=(x:unknown):x is Record<string,any>=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const FROZEN_CHECK_KEYS=['g0_cad_distance','g0_cad_time','refined_cad_distance','refined_cad_time','cad_speed','holdout_position','holdout_velocity','convergence_distance','convergence_time','independent_minimizer','stationarity'] as const;
+export function hasFrozenPassingChecks(value:unknown):boolean{
+ return object(value)&&Object.keys(value).length===FROZEN_CHECK_KEYS.length&&FROZEN_CHECK_KEYS.every(key=>Object.hasOwn(value,key)&&value[key]===true);
+}
 function requireValue(ok:unknown,message:string):asserts ok{if(!ok)throw Error(message);}
 function safeStructure(value:unknown){const stack:[unknown,number][]=[[value,0]];let count=0;while(stack.length){const [v,d]=stack.pop()!;requireValue(++count<100000&&d<=24,'Input is too complex or deeply nested.');if(v&&typeof v==='object'){for(const key of Object.keys(v)){requireValue(!['__proto__','prototype','constructor'].includes(key),'Unsafe JSON key rejected.');stack.push([(v as any)[key],d+1]);}}else if(typeof v==='string')requireValue(v.length<=8192,'Metadata string is too large.');}}
 const finite=(x:unknown)=>typeof x==='number'&&Number.isFinite(x);
@@ -56,7 +60,7 @@ export function validateScientificContract(value:unknown):Bundle{
  requireValue(object(r.time_labels)&&['utc','ist','caveat'].every(k=>typeof r.time_labels[k]==='string')&&Array.isArray(r.limitations)&&r.limitations.every((v:any)=>typeof v==='string'),'Missing time labels or scientific limitations.');
  requireValue(validTimestamp(r.time_labels.utc,0)&&validTimestamp(r.time_labels.ist,330)&&Math.abs(Date.parse(r.time_labels.utc)-Date.parse(r.time_labels.ist))<=1,'Malformed or inconsistent UTC/IST display timestamps.');
  requireValue(object(r.holdout)&&r.holdout.sample_count===240&&finite(r.holdout.max_position_km)&&finite(r.holdout.max_velocity_kms)&&r.holdout.max_position_km>=0&&r.holdout.max_velocity_kms>=0,'Invalid holdout metadata.');
- requireValue(object(r.checks)&&Object.keys(r.checks).length>=11&&Object.values(r.checks).every(v=>v===true),'Scientific acceptance is not reported as passing. This is not an authenticity guarantee.');
+ requireValue(hasFrozenPassingChecks(r.checks),'Scientific acceptance is not reported as passing. This is not an authenticity guarantee.');
  const data=validateBundle(value as Bundle);const state=evaluate(data,data.event_seconds);
  requireValue(Math.abs(state.distance-r.event.distance_km)<1e-8&&Math.abs(state.speed-r.event.speed_kms)<1e-9,'Event summary is inconsistent with supplied vectors.');
  requireValue(Math.abs(((r.event.jd_tdb1-data.origin_jd_tdb1)+(r.event.jd_tdb2-data.origin_jd_tdb2))*86400-data.event_seconds)<.001,'Event epoch/relative-time mismatch.');
