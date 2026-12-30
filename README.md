@@ -1,8 +1,8 @@
 # APOPHIS 2029 — Dual-Mode Observatory
 
-**v0.2.0 publication candidate — original analytic education, with an explicitly local scientific-data workflow.**
+**v0.2.0 GitHub release — original analytic education, with an explicitly local scientific-data workflow.**
 
-This is the prepared v0.2.0 release candidate; publication requires owner approval. The earlier public `v0.1.0-source` release remains a separate preserved release. Original owned code is Apache-2.0, Copyright 2026 Aayush Kadam; see [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+[v0.2.0](https://github.com/Aayush-Kadam/apophis-2029/releases/tag/v0.2.0) is public on GitHub. This software release establishes neither peer review nor journal acceptance. The earlier public `v0.1.0-source` release remains a separate preserved release. Original owned code is Apache-2.0, Copyright 2026 Aayush Kadam; see [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Two unmistakable modes
 
