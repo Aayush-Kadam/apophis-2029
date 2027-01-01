@@ -1,8 +1,8 @@
 # APOPHIS 2029 — Dual-Mode Observatory
 
-**v0.2.0 publication candidate — original analytic education, with an explicitly local scientific-data workflow.**
+**v0.2.0 GitHub release — original analytic education, with an explicitly local scientific-data workflow.**
 
-This is the prepared v0.2.0 release candidate; publication requires owner approval. The earlier public `v0.1.0-source` release remains a separate preserved release. Original owned code is Apache-2.0, Copyright 2026 Aayush Kadam; see [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+[v0.2.0](https://github.com/Aayush-Kadam/apophis-2029/releases/tag/v0.2.0) is public on GitHub. This software release establishes neither peer review nor journal acceptance. The earlier public `v0.1.0-source` release remains a separate preserved release. Original owned code is Apache-2.0, Copyright 2026 Aayush Kadam; see [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Two unmistakable modes
 
@@ -73,7 +73,7 @@ The educational app and imported data can operate without internet after assets 
 
 This package includes original code and original illustrative formulas, not raw JPL responses, observational vectors, normalized ephemerides, compact historical payloads, private scientific evidence or a hosted authentic reconstruction. The fixed historical digest is pure integrity metadata; it contains no state vectors or private contact information. NASA/JPL data licensing is separate from Apache-2.0 original code. JPL output redistribution/hosting remains unresolved for the separate data-bearing product. General media guidance and API access are not treated as blanket data licenses. No NASA/JPL sponsorship or endorsement.
 
-Third-party dependencies retain their licenses in THIRD_PARTY_NOTICES.md and installed package distributions. Procedural graphics are illustrative, not verified geography or asteroid shape. Future public deployment, GitHub changes, data redistribution and outreach require separate owner authorization. This candidate is prepared for owner approval; no deployment is included.
+Third-party dependencies retain their licenses in THIRD_PARTY_NOTICES.md and installed package distributions. Procedural graphics are illustrative, not verified geography or asteroid shape. Future public deployment, GitHub changes, data redistribution and outreach require separate owner authorization. This GitHub source/local-app release is public; no deployment is included.
 
 ## v0.2.0 validation and measured limitations
 

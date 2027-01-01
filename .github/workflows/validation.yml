@@ -1,0 +1,62 @@
+name: Source validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: "1"
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip check
+      - run: python -m compileall -q tests
+      - run: python -m pytest -q -ra tests
+
+  source-frontend:
+    name: Public frontend source validation (private science BLOCKED)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: web/package.json
+          run_install: false
+      - name: Verify exact source revision
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+      - name: Build and test public source without private observations
+        working-directory: web
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(pnpm --version)" = 11.25.0
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          unset APOPHIS_PRIVATE_FIXTURE_DIR
+          node --experimental-strip-types tests/dual-mode.test.ts | tee public-dual-result.json
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const r=JSON.parse(fs.readFileSync("public-dual-result.json","utf8"));assert.equal(r.passed,9);assert.equal(r.skipped,1);assert.equal(r.network_calls,0);assert.equal(r.scope,"public data-independent tests; private-authentic fixtures absent");assert.deepEqual(r.results.filter(x=>x.status!=="PASS"),[{name:"authentic import/negative-fixture campaign requires separately held private export",status:"SKIP"}]);'
+          test ! -e dist/snapshots
+          echo "Public source checks passed; authentic science remains blocked, not certified."
